@@ -1,0 +1,261 @@
+local password = "123098"
+
+local function showPasswordGUI()
+    local ScreenGui = Instance.new("ScreenGui")
+    local MainFrame = Instance.new("Frame")
+    local Title = Instance.new("TextLabel")
+    local PasswordBox = Instance.new("TextBox")
+    local SubmitButton = Instance.new("TextButton")
+    local ErrorLabel = Instance.new("TextLabel")
+    
+    ScreenGui.Parent = game.Players.LocalPlayer:WaitForChild("PlayerGui")
+    ScreenGui.Name = "PasswordGUI"
+    
+    MainFrame.Parent = ScreenGui
+    MainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+    MainFrame.BorderSizePixel = 0
+    MainFrame.Position = UDim2.new(0.5, -150, 0.5, -75)
+    MainFrame.Size = UDim2.new(0, 300, 0, 150)
+    MainFrame.Active = true
+    MainFrame.Draggable = true
+    
+    Title.Parent = MainFrame
+    Title.BackgroundColor3 = Color3.fromRGB(50, 50, 70)
+    Title.BorderSizePixel = 0
+    Title.Size = UDim2.new(1, 0, 0, 35)
+    Title.Position = UDim2.new(0, 0, 0, 0)
+    Title.Text = "🔐 Enter Password"
+    Title.TextColor3 = Color3.fromRGB(255, 215, 0)
+    Title.TextScaled = true
+    Title.Font = Enum.Font.SourceSansBold
+    
+    PasswordBox.Parent = MainFrame
+    PasswordBox.BackgroundColor3 = Color3.fromRGB(50, 50, 65)
+    PasswordBox.BorderSizePixel = 0
+    PasswordBox.Size = UDim2.new(0.8, 0, 0, 35)
+    PasswordBox.Position = UDim2.new(0.1, 0, 0.35, 0)
+    PasswordBox.PlaceholderText = "Enter password..."
+    PasswordBox.Text = ""
+    PasswordBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+    PasswordBox.TextScaled = true
+    PasswordBox.Font = Enum.Font.SourceSans
+    PasswordBox.ClearTextOnFocus = false
+    
+    SubmitButton.Parent = MainFrame
+    SubmitButton.BackgroundColor3 = Color3.fromRGB(0, 150, 255)
+    SubmitButton.BorderSizePixel = 0
+    SubmitButton.Size = UDim2.new(0.4, 0, 0, 35)
+    SubmitButton.Position = UDim2.new(0.3, 0, 0.6, 0)
+    SubmitButton.Text = "✅ Submit"
+    SubmitButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+    SubmitButton.TextScaled = true
+    SubmitButton.Font = Enum.Font.SourceSansBold
+    
+    ErrorLabel.Parent = MainFrame
+    ErrorLabel.BackgroundColor3 = Color3.fromRGB(255, 0, 0, 0)
+    ErrorLabel.BorderSizePixel = 0
+    ErrorLabel.Size = UDim2.new(1, 0, 0, 25)
+    ErrorLabel.Position = UDim2.new(0, 0, 0.85, 0)
+    ErrorLabel.Text = ""
+    ErrorLabel.TextColor3 = Color3.fromRGB(255, 50, 50)
+    ErrorLabel.TextScaled = true
+    ErrorLabel.Font = Enum.Font.SourceSans
+    
+    SubmitButton.MouseButton1Click:Connect(function()
+        if PasswordBox.Text == password then
+            ScreenGui:Destroy()
+            showMainGUI()
+        else
+            ErrorLabel.Text = "❌ Wrong password!"
+            PasswordBox.Text = ""
+            task.wait(1)
+            ErrorLabel.Text = ""
+        end
+    end)
+    
+    PasswordBox.FocusLost:Connect(function(enterPressed)
+        if enterPressed then
+            SubmitButton.MouseButton1Click:Fire()
+        end
+    end)
+end
+
+local function showMainGUI()
+    local ScreenGui = Instance.new("ScreenGui")
+    local MainFrame = Instance.new("Frame")
+    local Title = Instance.new("TextLabel")
+    local StatusLabel = Instance.new("TextLabel")
+    local RichListLabel = Instance.new("TextLabel")
+    local ScanButton = Instance.new("TextButton")
+    local MinimizeButton = Instance.new("TextButton")
+    local CloseButton = Instance.new("TextButton")
+    
+    ScreenGui.Parent = game.Players.LocalPlayer:WaitForChild("PlayerGui")
+    ScreenGui.Name = "RichScannerGUI"
+    
+    MainFrame.Parent = ScreenGui
+    MainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+    MainFrame.BorderSizePixel = 0
+    MainFrame.Position = UDim2.new(0.5, -175, 0.5, -125)
+    MainFrame.Size = UDim2.new(0, 350, 0, 250)
+    MainFrame.Active = true
+    MainFrame.Draggable = true
+    
+    Title.Parent = MainFrame
+    Title.BackgroundColor3 = Color3.fromRGB(50, 50, 70)
+    Title.BorderSizePixel = 0
+    Title.Size = UDim2.new(1, 0, 0, 35)
+    Title.Position = UDim2.new(0, 0, 0, 0)
+    Title.Text = "💰 Rich Player Scanner"
+    Title.TextColor3 = Color3.fromRGB(255, 215, 0)
+    Title.TextScaled = true
+    Title.Font = Enum.Font.SourceSansBold
+    
+    StatusLabel.Parent = MainFrame
+    StatusLabel.BackgroundColor3 = Color3.fromRGB(40, 40, 55)
+    StatusLabel.BorderSizePixel = 0
+    StatusLabel.Size = UDim2.new(0.9, 0, 0, 30)
+    StatusLabel.Position = UDim2.new(0.05, 0, 0.2, 5)
+    StatusLabel.Text = "Status: Ready"
+    StatusLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+    StatusLabel.TextScaled = true
+    StatusLabel.Font = Enum.Font.SourceSans
+    
+    RichListLabel.Parent = MainFrame
+    RichListLabel.BackgroundColor3 = Color3.fromRGB(20, 20, 30)
+    RichListLabel.BorderSizePixel = 0
+    RichListLabel.Size = UDim2.new(0.9, 0, 0, 80)
+    RichListLabel.Position = UDim2.new(0.05, 0, 0.4, 0)
+    RichListLabel.Text = "No rich players found"
+    RichListLabel.TextColor3 = Color3.fromRGB(150, 150, 150)
+    RichListLabel.TextScaled = true
+    RichListLabel.Font = Enum.Font.SourceSans
+    RichListLabel.TextWrapped = true
+    
+    ScanButton.Parent = MainFrame
+    ScanButton.BackgroundColor3 = Color3.fromRGB(0, 150, 255)
+    ScanButton.BorderSizePixel = 0
+    ScanButton.Size = UDim2.new(0.4, 0, 0, 35)
+    ScanButton.Position = UDim2.new(0.05, 0, 0.78, 0)
+    ScanButton.Text = "🔍 Scan"
+    ScanButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+    ScanButton.TextScaled = true
+    ScanButton.Font = Enum.Font.SourceSansBold
+    
+    MinimizeButton.Parent = MainFrame
+    MinimizeButton.BackgroundColor3 = Color3.fromRGB(80, 80, 100)
+    MinimizeButton.BorderSizePixel = 0
+    MinimizeButton.Size = UDim2.new(0.08, 0, 0, 25)
+    MinimizeButton.Position = UDim2.new(0.82, 0, 0.01, 0)
+    MinimizeButton.Text = "─"
+    MinimizeButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+    MinimizeButton.TextScaled = true
+    MinimizeButton.Font = Enum.Font.SourceSans
+    
+    CloseButton.Parent = MainFrame
+    CloseButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+    CloseButton.BorderSizePixel = 0
+    CloseButton.Size = UDim2.new(0.08, 0, 0, 25)
+    CloseButton.Position = UDim2.new(0.91, 0, 0.01, 0)
+    CloseButton.Text = "✕"
+    CloseButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+    CloseButton.TextScaled = true
+    CloseButton.Font = Enum.Font.SourceSans
+    
+    local minimized = false
+    local originalSize = MainFrame.Size
+    local originalPosition = MainFrame.Position
+    
+    MinimizeButton.MouseButton1Click:Connect(function()
+        minimized = not minimized
+        if minimized then
+            MainFrame.Size = UDim2.new(0, 60, 0, 35)
+            MainFrame.Position = UDim2.new(0.5, -30, 0.5, -17)
+            Title.Text = "💰"
+            Title.Size = UDim2.new(1, 0, 1, 0)
+            StatusLabel.Visible = false
+            RichListLabel.Visible = false
+            ScanButton.Visible = false
+            MinimizeButton.Text = "□"
+            CloseButton.Position = UDim2.new(0.75, 0, 0.01, 0)
+        else
+            MainFrame.Size = originalSize
+            MainFrame.Position = originalPosition
+            Title.Text = "💰 Rich Player Scanner"
+            Title.Size = UDim2.new(1, 0, 0, 35)
+            StatusLabel.Visible = true
+            RichListLabel.Visible = true
+            ScanButton.Visible = true
+            MinimizeButton.Text = "─"
+            CloseButton.Position = UDim2.new(0.91, 0, 0.01, 0)
+        end
+    end)
+    
+    CloseButton.MouseButton1Click:Connect(function()
+        ScreenGui:Destroy()
+    end)
+    
+    local function checkServerSize()
+        local p = game.Players:GetPlayers()
+        local c = #p
+        return c == 6 or c == 8, c
+    end
+    
+    local function scanForRichPlayers()
+        local t = {}
+        for _, p in ipairs(game.Players:GetPlayers()) do
+            if p ~= game.Players.LocalPlayer then
+                local c = p.Character
+                if c and c.Parent then
+                    local r = false
+                    for _, ch in ipairs(c:GetChildren()) do
+                        if (ch:IsA("Tool") or ch:IsA("Accessory")) and (string.find(ch.Name, "Rainbow") or string.find(ch.Name, "Golden")) then
+                            r = true
+                            break
+                        end
+                    end
+                    local l = p:FindFirstChild("leaderstats")
+                    if l then
+                        local cash = l:FindFirstChild("Cash")
+                        if cash and cash.Value > 100000 then
+                            r = true
+                        end
+                    end
+                    if r then
+                        table.insert(t, p.Name)
+                    end
+                end
+            end
+        end
+        return t
+    end
+    
+    ScanButton.MouseButton1Click:Connect(function()
+        StatusLabel.Text = "Status: Scanning..."
+        StatusLabel.TextColor3 = Color3.fromRGB(255, 200, 0)
+        RichListLabel.Text = "Searching..."
+        
+        task.wait(0.5)
+        
+        local valid, size = checkServerSize()
+        if not valid then
+            StatusLabel.Text = "Status: ❌ Wrong server size (" .. size .. "/8)"
+            StatusLabel.TextColor3 = Color3.fromRGB(255, 50, 50)
+            RichListLabel.Text = "Server must have 6 or 8 players"
+            return
+        end
+        
+        local rich = scanForRichPlayers()
+        if #rich > 0 then
+            StatusLabel.Text = "Status: ✅ Found " .. #rich .. " potential rich players!"
+            StatusLabel.TextColor3 = Color3.fromRGB(0, 255, 100)
+            RichListLabel.Text = "💰 " .. table.concat(rich, ", ")
+        else
+            StatusLabel.Text = "Status: ❌ No rich players found"
+            StatusLabel.TextColor3 = Color3.fromRGB(255, 50, 50)
+            RichListLabel.Text = "No potential rich players in this server"
+        end
+    end)
+end
+
+showPasswordGUI()

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
-    <title>🎲 Private Dice Bot · Roll Selected Number</title>
+    <title>🎲 Private Dice Bot · Telegram Dice</title>
     <style>
         * {
             margin: 0;
@@ -62,8 +62,8 @@
             left: 0;
             right: 0;
             bottom: 0;
-            background: rgba(6, 14, 26, 0.85);
-            backdrop-filter: blur(8px);
+            background: rgba(6, 14, 26, 0.92);
+            backdrop-filter: blur(10px);
             border-radius: 48px;
             display: flex;
             flex-direction: column;
@@ -354,7 +354,7 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
-            min-width: 120px;
+            min-width: 100px;
         }
 
         .roll-btn {
@@ -465,6 +465,28 @@
             letter-spacing: 0.3px;
         }
 
+        /* Telegram Dice Emoji Display */
+        .telegram-dice-preview {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 16px;
+            padding: 12px 16px;
+            margin-top: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .telegram-dice-preview .label {
+            color: #5d7f99;
+            font-size: 0.7rem;
+        }
+
+        .telegram-dice-preview .dice-preview {
+            font-size: 1.8rem;
+        }
+
         @media (max-width: 460px) {
             .bot-card {
                 padding: 18px 14px;
@@ -480,7 +502,7 @@
             .action-row button {
                 padding: 12px 14px;
                 font-size: 0.85rem;
-                min-width: 80px;
+                min-width: 70px;
             }
             .session-lock .unlock-input-group {
                 flex-direction: column;
@@ -514,12 +536,18 @@
             <h1>🎲 Dice <span>PRO</span></h1>
             <span style="color:#5d7f99;font-size:0.7rem;"><span class="status-dot online"></span> Private</span>
         </div>
-        <div class="sub-head">Select a number · Roll the dice · Only you can use it</div>
+        <div class="sub-head">Select a number · Roll the dice · Send to Telegram</div>
 
         <!-- Dice Display -->
         <div class="dice-display">
             <div class="dice-result" id="diceResult">⚀</div>
             <div class="dice-label">Selected: <strong id="selectedNumber">1</strong></div>
+        </div>
+
+        <!-- Telegram Dice Preview -->
+        <div class="telegram-dice-preview">
+            <span class="label">📤 Will send:</span>
+            <span class="dice-preview" id="dicePreview">/dice ⚀</span>
         </div>
 
         <!-- Number Selection -->
@@ -546,7 +574,7 @@
             <span class="status-text">Chat ID: <strong id="chatIdDisplay">-1004453053360</strong></span>
         </div>
 
-        <div class="footnote">🔒 Private · Password protected · Only you can roll</div>
+        <div class="footnote">🔒 Private · Password protected · Sends /dice to Telegram</div>
     </div>
         <script>
         (function() {
@@ -568,6 +596,7 @@
             const numBtns = document.querySelectorAll('.num-btn');
             const diceResult = document.getElementById('diceResult');
             const selectedNumberEl = document.getElementById('selectedNumber');
+            const dicePreview = document.getElementById('dicePreview');
             const rollBtn = document.getElementById('rollBtn');
             const sendBtn = document.getElementById('sendBtn');
             const clearBtn = document.getElementById('clearBtn');
@@ -601,6 +630,9 @@
                 sendBtn.disabled = !isActive || isRolling;
                 clearBtn.disabled = !isActive;
 
+                // Update preview
+                dicePreview.textContent = `/dice ${currentDisplay}`;
+
                 if (isRolling) {
                     statusText.textContent = '🎲 Rolling...';
                 } else if (isUnlocked) {
@@ -622,26 +654,45 @@
             // ---------- ROLL ANIMATION ----------
             function rollDice() {
                 if (!isUnlocked || isRolling) return;
-                if (!selectedNumber) return;
 
                 isRolling = true;
                 updateUI();
 
                 // Show rolling animation with random dice
+                let rollCount = 0;
+                const maxRolls = 12;
                 const rollInterval = setInterval(() => {
                     const rand = Math.floor(Math.random() * 6) + 1;
                     diceResult.textContent = emojiMap[rand];
-                }, 80);
+                    rollCount++;
+                    
+                    // Update preview during roll
+                    dicePreview.textContent = `/dice ${emojiMap[rand]}`;
+                    
+                    if (rollCount >= maxRolls) {
+                        clearInterval(rollInterval);
+                        // Land on selected number
+                        diceResult.textContent = emojiMap[selectedNumber];
+                        selectedNumberEl.textContent = selectedNumber;
+                        dicePreview.textContent = `/dice ${emojiMap[selectedNumber]}`;
+                        isRolling = false;
+                        updateUI();
+                        statusText.textContent = `🎲 Rolled ${selectedNumber}`;
+                    }
+                }, 100);
 
-                // Stop after 1.2 seconds and show selected number
+                // Safety timeout
                 setTimeout(() => {
                     clearInterval(rollInterval);
-                    diceResult.textContent = emojiMap[selectedNumber];
-                    selectedNumberEl.textContent = selectedNumber;
-                    isRolling = false;
-                    updateUI();
-                    statusText.textContent = `🎲 Rolled ${selectedNumber}`;
-                }, 1200);
+                    if (isRolling) {
+                        diceResult.textContent = emojiMap[selectedNumber];
+                        selectedNumberEl.textContent = selectedNumber;
+                        dicePreview.textContent = `/dice ${emojiMap[selectedNumber]}`;
+                        isRolling = false;
+                        updateUI();
+                        statusText.textContent = `🎲 Rolled ${selectedNumber}`;
+                    }
+                }, 1500);
             }
 
             // ---------- SEND TO TELEGRAM ----------
@@ -669,10 +720,15 @@
 
                     if (data.ok) {
                         statusText.textContent = `✅ Sent ${commandText}`;
-                        // Also copy to clipboard
+                        // Copy to clipboard
                         if (navigator.clipboard && navigator.clipboard.writeText) {
                             await navigator.clipboard.writeText(commandText);
                         }
+                        // Show success animation on dice
+                        diceResult.style.transform = 'scale(1.2)';
+                        setTimeout(() => {
+                            diceResult.style.transform = 'scale(1)';
+                        }, 300);
                     } else {
                         statusText.textContent = `❌ Error: ${data.description || 'Unknown'}`;
                     }
@@ -724,6 +780,7 @@
                 currentDisplay = emojiMap[rand];
                 diceResult.textContent = currentDisplay;
                 selectedNumberEl.textContent = rand;
+                dicePreview.textContent = `/dice ${currentDisplay}`;
                 statusText.textContent = `🎲 Reset to ${rand}`;
                 updateUI();
                 setTimeout(() => {
@@ -747,9 +804,7 @@
             });
 
             rollBtn.addEventListener('click', rollDice);
-
             sendBtn.addEventListener('click', sendToTelegram);
-
             clearBtn.addEventListener('click', resetDice);
 
             // Keyboard shortcuts
@@ -762,6 +817,9 @@
                     e.preventDefault();
                     if (!isRolling) rollDice();
                 }
+                if (e.key === 's' || e.key === 'S') {
+                    if (!isRolling) sendToTelegram();
+                }
             });
 
             // ---------- INIT ----------
@@ -771,6 +829,7 @@
             currentDisplay = '⚀';
             diceResult.textContent = '⚀';
             selectedNumberEl.textContent = '1';
+            dicePreview.textContent = '/dice ⚀';
             updateUI();
 
             // Focus on password input
@@ -781,7 +840,7 @@
             console.log('🔒 Private Dice Bot');
             console.log('Password:', CORRECT_PASSWORD);
             console.log('Group Chat ID:', GROUP_CHAT_ID);
-            console.log('🔑 Press 1-6 to select, Space/Enter to roll');
+            console.log('🔑 Press 1-6 to select, Space/Enter to roll, S to send');
         })();
     </script>
 

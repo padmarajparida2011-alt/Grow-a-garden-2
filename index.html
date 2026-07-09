@@ -22,7 +22,7 @@
         }
 
         .bot-card {
-            max-width: 640px;
+            max-width: 680px;
             width: 100%;
             background: rgba(255, 255, 255, 0.05);
             backdrop-filter: blur(12px);
@@ -88,8 +88,8 @@
             border-radius: 28px;
             padding: 16px 14px;
             margin-bottom: 20px;
-            min-height: 120px;
-            max-height: 220px;
+            min-height: 140px;
+            max-height: 240px;
             overflow-y: auto;
             border: 1px solid rgba(255, 255, 255, 0.04);
             box-shadow: inset 0 8px 12px rgba(0, 0, 0, 0.3);
@@ -102,7 +102,7 @@
             padding: 10px 16px;
             border-radius: 20px;
             font-size: 0.95rem;
-            max-width: 88%;
+            max-width: 92%;
             animation: fadeUp 0.2s ease;
             line-height: 1.4;
             word-break: break-word;
@@ -132,6 +132,30 @@
             padding: 5px 16px;
             border-radius: 40px;
             border: 1px solid rgba(250, 204, 21, 0.12);
+            max-width: 95%;
+            text-align: center;
+        }
+
+        .msg.error-msg {
+            background: rgba(255, 50, 50, 0.15);
+            color: #ffb3b3;
+            align-self: center;
+            font-size: 0.78rem;
+            padding: 5px 16px;
+            border-radius: 40px;
+            border: 1px solid rgba(255, 50, 50, 0.2);
+            max-width: 95%;
+            text-align: center;
+        }
+
+        .msg.success-msg {
+            background: rgba(50, 255, 120, 0.10);
+            color: #9bffb0;
+            align-self: center;
+            font-size: 0.78rem;
+            padding: 5px 16px;
+            border-radius: 40px;
+            border: 1px solid rgba(50, 255, 120, 0.15);
             max-width: 95%;
             text-align: center;
         }
@@ -281,6 +305,7 @@
             margin-bottom: 16px;
             align-items: center;
             justify-content: center;
+            flex-wrap: wrap;
         }
 
         .unlock-btn {
@@ -328,6 +353,91 @@
             background: rgba(50, 255, 120, 0.12);
             color: #9bffb0;
             border: 1px solid rgba(80, 255, 130, 0.15);
+        }
+
+        .setup-section {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+            border: 1px solid rgba(250, 204, 21, 0.1);
+        }
+
+        .setup-section label {
+            color: #9bb9d4;
+            font-size: 0.85rem;
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        .setup-section .input-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .setup-section input {
+            flex: 2;
+            min-width: 160px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid #2b4a66;
+            border-radius: 60px;
+            padding: 10px 18px;
+            font-size: 0.95rem;
+            color: #f0f9ff;
+            outline: none;
+            transition: 0.15s;
+            font-family: 'SF Mono', monospace;
+        }
+
+        .setup-section input:focus {
+            border-color: #facc15;
+            box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.12);
+        }
+
+        .setup-section input::placeholder {
+            color: #5d7f99;
+        }
+
+        .setup-section .save-btn {
+            background: #3b82f6;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: white;
+            cursor: pointer;
+            transition: 0.12s;
+            box-shadow: 0 4px 0 #1d4ed8;
+            border: 1px solid #60a5fa;
+            white-space: nowrap;
+        }
+
+        .setup-section .save-btn:hover {
+            background: #60a5fa;
+            transform: scale(0.97);
+            box-shadow: 0 2px 0 #1d4ed8;
+        }
+
+        .setup-section .save-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 0px 0 #1d4ed8;
+        }
+
+        .setup-hint {
+            color: #5d7f99;
+            font-size: 0.7rem;
+            margin-top: 6px;
+        }
+
+        .setup-hint code {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 1px 8px;
+            border-radius: 4px;
+            color: #facc15;
+            font-size: 0.7rem;
         }
 
         .footnote {
@@ -383,6 +493,9 @@
                 padding: 10px 24px;
                 font-size: 0.9rem;
             }
+            .setup-section .input-group {
+                flex-direction: column;
+            }
         }
     </style>
 </head>
@@ -399,7 +512,19 @@
 
         <div class="chat-log" id="chatLog">
             <div class="msg bot-msg">🤖 Welcome! Click <strong>Unlock</strong> to start.</div>
-            <div class="msg system-msg">🔐 Bot is locked. Unlock to choose dice.</div>
+            <div class="msg system-msg">📌 Group Chat ID: <strong>-1004453053360</strong> (pre-configured)</div>
+        </div>
+
+        <!-- Chat ID Setup -->
+        <div class="setup-section">
+            <label>📢 Telegram Group Chat ID:</label>
+            <div class="input-group">
+                <input type="text" id="chatIdInput" value="-1004453053360" placeholder="e.g., -1001234567890" />
+                <button class="save-btn" id="saveChatIdBtn">💾 Save</button>
+            </div>
+            <div class="setup-hint">
+                💡 Chat ID is pre-set to: <code>-1004453053360</code>
+            </div>
         </div>
 
         <div class="unlock-area">
@@ -430,16 +555,15 @@
         </div>
 
         <div class="footnote">
-            🔐 Click Unlock · select dice · Send command to group
+            🔐 Password: 11988 · Select Dice · Send to Group
         </div>
     </div>
-
         <script>
         (function() {
             // ---------- CONFIG ----------
             const BOT_TOKEN = '8715481740:AAFbNjQXYFPki4PJOLWdWY5zNZwVFL_uCd0';
             const CORRECT_PASSWORD = '11988';
-            const GROUP_CHAT_ID = '-1001234567890'; // Replace with your group chat ID
+            let GROUP_CHAT_ID = '-1004453053360'; // Your group chat ID
 
             // ---------- STATE ----------
             let isUnlocked = false;
@@ -453,6 +577,8 @@
             const diceBtns = document.querySelectorAll('.dice-btn');
             const selectedDiceDisplay = document.getElementById('selectedDiceDisplay');
             const sendDiceCmdBtn = document.getElementById('sendDiceCmdBtn');
+            const chatIdInput = document.getElementById('chatIdInput');
+            const saveChatIdBtn = document.getElementById('saveChatIdBtn');
 
             // ---------- HELPERS ----------
             function addMessage(text, type = 'bot-msg', extraClass = '') {
@@ -503,7 +629,16 @@
             // ---------- TELEGRAM API CALLS ----------
             async function sendTelegramMessage(text) {
                 const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
+                
+                // Check if chat ID is set
+                if (!GROUP_CHAT_ID || GROUP_CHAT_ID === '') {
+                    addMessage('⚠️ Please set a valid Chat ID first!', 'error-msg');
+                    return false;
+                }
+
                 try {
+                    addMessage(`📤 Sending to chat: ${GROUP_CHAT_ID}...`, 'system-msg');
+                    
                     const response = await fetch(url, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
@@ -514,15 +649,16 @@
                         })
                     });
                     const data = await response.json();
+                    
                     if (data.ok) {
-                        addMessage(`✅ Sent to group: <strong>${text}</strong>`, 'system-msg');
+                        addMessage(`✅ Sent to group: <strong>${text}</strong>`, 'success-msg');
                         return true;
                     } else {
-                        addMessage(`⚠️ Telegram error: ${data.description || 'unknown'}`, 'system-msg');
+                        addMessage(`❌ Telegram error: ${data.description || 'unknown error'}`, 'error-msg');
                         return false;
                     }
                 } catch (err) {
-                    addMessage(`❌ Network error: ${err.message}`, 'system-msg');
+                    addMessage(`❌ Network error: ${err.message}`, 'error-msg');
                     return false;
                 }
             }
@@ -544,21 +680,39 @@
                     addMessage('🔓 <strong>Unlocked!</strong> Choose a dice (1-6).', 'bot-msg');
                     refreshUI();
                 } else {
-                    addMessage('⚠️ Unlock failed. Contact support.', 'system-msg');
+                    addMessage('⚠️ Unlock failed. Contact support.', 'error-msg');
                 }
+            }
+
+            // ---------- SAVE CHAT ID ----------
+            function saveChatId() {
+                const newId = chatIdInput.value.trim();
+                if (!newId) {
+                    addMessage('⚠️ Please enter a valid Chat ID.', 'error-msg');
+                    return;
+                }
+                GROUP_CHAT_ID = newId;
+                addMessage(`✅ Chat ID saved: <strong>${GROUP_CHAT_ID}</strong>`, 'success-msg');
             }
 
             // ---------- SEND DICE COMMAND ----------
             function sendDiceCommand() {
                 if (!isUnlocked) {
-                    addMessage('🔒 Please unlock first.', 'system-msg');
+                    addMessage('🔒 Please unlock first.', 'error-msg');
+                    return;
+                }
+
+                if (!GROUP_CHAT_ID || GROUP_CHAT_ID === '') {
+                    addMessage('⚠️ Please set a Chat ID first.', 'error-msg');
                     return;
                 }
 
                 const commandText = `/dice ${selectedDiceEmoji}`;
 
+                // Send to Telegram
                 sendTelegramMessage(commandText);
 
+                // Copy to clipboard
                 if (navigator.clipboard && navigator.clipboard.writeText) {
                     navigator.clipboard.writeText(commandText).then(() => {
                         addMessage(`📋 Copied: <strong>${commandText}</strong>`, 'system-msg');
@@ -584,18 +738,27 @@
                     document.execCommand('copy');
                     addMessage(`📋 Copied: <strong>${text}</strong>`, 'system-msg');
                 } catch (e) {
-                    addMessage('⚠️ Could not copy.', 'system-msg');
+                    addMessage('⚠️ Could not copy.', 'error-msg');
                 }
                 document.body.removeChild(ta);
             }
 
             // ---------- EVENT BINDING ----------
             unlockBtn.addEventListener('click', toggleUnlock);
+            saveChatIdBtn.addEventListener('click', saveChatId);
+
+            // Enter key on chat ID input
+            chatIdInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    saveChatId();
+                }
+            });
 
             diceBtns.forEach(btn => {
                 btn.addEventListener('click', function() {
                     if (!isUnlocked) {
-                        addMessage('🔒 Please unlock first.', 'system-msg');
+                        addMessage('🔒 Please unlock first.', 'error-msg');
                         return;
                     }
                     const val = parseInt(this.dataset.value, 10);
@@ -612,10 +775,15 @@
             selectedDiceEmoji = '⚀';
             refreshUI();
 
+            // Set hidden password
             document.getElementById('hiddenPassword').value = '11988';
+            
+            // Pre-fill chat ID
+            chatIdInput.value = '-1004453053360';
 
             setTimeout(() => {
                 addMessage('💡 Click <strong>Unlock</strong> to access the dice.', 'system-msg');
+                addMessage(`📌 Chat ID: <strong>${GROUP_CHAT_ID}</strong>`, 'system-msg');
             }, 400);
 
             console.log('🎲 DiceBot with hidden password protection');

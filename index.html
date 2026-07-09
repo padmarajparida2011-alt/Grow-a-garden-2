@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
-    <title>🎲 DiceBot · Password Protected</title>
+    <title>🎲 Private Dice Bot · Roll Selected Number</title>
     <style>
         * {
             margin: 0;
@@ -14,24 +14,150 @@
         body {
             font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
             min-height: 100vh;
-            background: radial-gradient(circle at 20% 30%, #102433, #09141f);
+            background: radial-gradient(circle at 20% 30%, #0a1628, #060e1a);
             display: flex;
             align-items: center;
             justify-content: center;
             padding: 18px;
+            user-select: none;
+        }
+
+        /* Private Mode Indicator */
+        .private-badge {
+            position: fixed;
+            top: 12px;
+            right: 16px;
+            background: rgba(255, 50, 50, 0.2);
+            color: #ff6b6b;
+            padding: 4px 14px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            border: 1px solid rgba(255, 50, 50, 0.2);
+            letter-spacing: 1px;
+            z-index: 999;
+        }
+
+        .private-badge::before {
+            content: "🔒 ";
         }
 
         .bot-card {
-            max-width: 680px;
+            max-width: 520px;
             width: 100%;
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border-radius: 52px;
-            padding: 28px 24px 32px;
-            box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.04);
-            transition: 0.2s;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 48px;
+            padding: 28px 22px 32px;
+            box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            position: relative;
+        }
+
+        /* Session lock overlay */
+        .session-lock {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(6, 14, 26, 0.85);
+            backdrop-filter: blur(8px);
+            border-radius: 48px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+            gap: 16px;
+            padding: 30px;
+        }
+
+        .session-lock.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .session-lock .lock-icon {
+            font-size: 4rem;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .session-lock h2 {
+            color: #f0f9ff;
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+
+        .session-lock p {
+            color: #8aaac4;
+            font-size: 0.9rem;
+            text-align: center;
+            max-width: 300px;
+        }
+
+        .session-lock .unlock-input-group {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .session-lock .unlock-input-group input {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 60px;
+            padding: 14px 20px;
+            font-size: 1rem;
+            color: #f0f9ff;
+            outline: none;
+            font-weight: 500;
+            letter-spacing: 2px;
+        }
+
+        .session-lock .unlock-input-group input:focus {
+            border-color: #facc15;
+            box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.1);
+        }
+
+        .session-lock .unlock-input-group button {
+            background: #facc15;
+            border: none;
+            padding: 0 28px;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 1rem;
+            color: #0b1a2b;
+            cursor: pointer;
+            transition: 0.12s;
+            box-shadow: 0 4px 0 #b58d0e;
+            white-space: nowrap;
+        }
+
+        .session-lock .unlock-input-group button:hover {
+            background: #fde047;
+            transform: scale(0.97);
+        }
+
+        .session-lock .unlock-input-group button:active {
+            transform: translateY(4px);
+            box-shadow: 0 0px 0 #b58d0e;
+        }
+
+        @keyframes pulse {
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.08);
+                opacity: 0.7;
+            }
         }
 
         .bot-header {
@@ -40,430 +166,289 @@
             justify-content: space-between;
             flex-wrap: wrap;
             gap: 8px;
-            margin-bottom: 6px;
+            margin-bottom: 4px;
         }
 
         .bot-header h1 {
-            font-size: 1.8rem;
+            font-size: 1.6rem;
             font-weight: 600;
             color: #f0f9ff;
             letter-spacing: -0.5px;
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
         }
 
         .bot-header h1 span {
             background: #facc15;
             color: #0b1a2b;
-            font-size: 1rem;
+            font-size: 0.8rem;
             font-weight: 700;
-            padding: 0 14px;
+            padding: 0 12px;
             border-radius: 40px;
             line-height: 1.8;
         }
 
-        .bot-tag {
-            background: rgba(250, 204, 21, 0.12);
-            color: #facc15;
-            padding: 4px 14px;
-            border-radius: 40px;
-            font-size: 0.75rem;
-            border: 1px solid rgba(250, 204, 21, 0.15);
-            font-weight: 500;
-        }
-
         .sub-head {
-            color: #9bb9d4;
-            padding-left: 6px;
-            margin-bottom: 20px;
-            font-size: 0.9rem;
+            color: #7a9bb8;
+            font-size: 0.8rem;
+            margin-bottom: 18px;
             border-left: 3px solid #facc15;
-            padding-left: 14px;
-            opacity: 0.85;
+            padding-left: 12px;
+            opacity: 0.8;
         }
 
-        .chat-log {
-            background: rgba(0, 0, 0, 0.35);
-            border-radius: 28px;
-            padding: 16px 14px;
-            margin-bottom: 20px;
-            min-height: 140px;
-            max-height: 240px;
-            overflow-y: auto;
-            border: 1px solid rgba(255, 255, 255, 0.04);
-            box-shadow: inset 0 8px 12px rgba(0, 0, 0, 0.3);
+        /* Dice Display Area */
+        .dice-display {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 32px;
+            padding: 30px 20px;
+            margin-bottom: 18px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            min-height: 160px;
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            align-items: center;
+            justify-content: center;
         }
 
-        .chat-log .msg {
-            padding: 10px 16px;
-            border-radius: 20px;
-            font-size: 0.95rem;
-            max-width: 92%;
-            animation: fadeUp 0.2s ease;
-            line-height: 1.4;
-            word-break: break-word;
-        }
-
-        .msg.bot-msg {
-            background: #1f3a4e;
-            color: #e3f0fa;
-            align-self: flex-start;
-            border-bottom-left-radius: 6px;
-            border: 1px solid #2f4d66;
-        }
-
-        .msg.user-msg {
-            background: #1f5a7a;
-            color: white;
-            align-self: flex-end;
-            border-bottom-right-radius: 6px;
-            background: #1f5a7a;
-        }
-
-        .msg.system-msg {
-            background: rgba(250, 204, 21, 0.10);
-            color: #fde68a;
-            align-self: center;
-            font-size: 0.78rem;
-            padding: 5px 16px;
-            border-radius: 40px;
-            border: 1px solid rgba(250, 204, 21, 0.12);
-            max-width: 95%;
-            text-align: center;
-        }
-
-        .msg.error-msg {
-            background: rgba(255, 50, 50, 0.15);
-            color: #ffb3b3;
-            align-self: center;
-            font-size: 0.78rem;
-            padding: 5px 16px;
-            border-radius: 40px;
-            border: 1px solid rgba(255, 50, 50, 0.2);
-            max-width: 95%;
-            text-align: center;
-        }
-
-        .msg.success-msg {
-            background: rgba(50, 255, 120, 0.10);
-            color: #9bffb0;
-            align-self: center;
-            font-size: 0.78rem;
-            padding: 5px 16px;
-            border-radius: 40px;
-            border: 1px solid rgba(50, 255, 120, 0.15);
-            max-width: 95%;
-            text-align: center;
-        }
-
-        @keyframes fadeUp {
-            0% {
-                opacity: 0.4;
-                transform: translateY(6px);
-            }
-            100% {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .password-section {
-            display: none;
-        }
-
-        .dice-grid {
-            display: grid;
-            grid-template-columns: repeat(6, 1fr);
-            gap: 10px;
-            margin: 16px 0 18px;
-        }
-
-        .dice-btn {
-            aspect-ratio: 1/1;
-            background: rgba(255, 255, 255, 0.04);
-            border: 2px solid rgba(255, 255, 255, 0.07);
-            border-radius: 20px;
-            font-size: 2.1rem;
-            font-weight: 500;
-            color: #d4e5f2;
+        .dice-result {
+            font-size: 6rem;
+            line-height: 1;
+            transition: transform 0.3s ease;
+            min-height: 100px;
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: 0.12s;
-            cursor: pointer;
-            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.25);
-            background: rgba(20, 40, 60, 0.5);
-            backdrop-filter: blur(4px);
-            user-select: none;
         }
 
-        .dice-btn:hover:not(:disabled) {
-            background: rgba(250, 204, 21, 0.12);
-            border-color: #facc15;
-            transform: translateY(-3px);
-            box-shadow: 0 10px 0 rgba(0, 0, 0, 0.2);
+        .dice-result.rolling {
+            animation: diceRoll 0.8s ease-out;
         }
 
-        .dice-btn:active:not(:disabled) {
-            transform: translateY(3px);
-            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.3);
+        @keyframes diceRoll {
+            0% {
+                transform: rotate(0deg) scale(1.2);
+            }
+            10% {
+                transform: rotate(60deg) scale(1.3);
+            }
+            20% {
+                transform: rotate(120deg) scale(1.2);
+            }
+            30% {
+                transform: rotate(180deg) scale(1.3);
+            }
+            40% {
+                transform: rotate(240deg) scale(1.2);
+            }
+            50% {
+                transform: rotate(300deg) scale(1.3);
+            }
+            60% {
+                transform: rotate(360deg) scale(1.2);
+            }
+            70% {
+                transform: rotate(420deg) scale(1.3);
+            }
+            80% {
+                transform: rotate(480deg) scale(1.2);
+            }
+            90% {
+                transform: rotate(540deg) scale(1.1);
+            }
+            100% {
+                transform: rotate(720deg) scale(1);
+            }
         }
 
-        .dice-btn:disabled {
-            opacity: 0.3;
-            filter: grayscale(0.6);
-            cursor: not-allowed;
-            transform: translateY(2px);
-            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.2);
+        .dice-label {
+            color: #7a9bb8;
+            font-size: 0.75rem;
+            margin-top: 8px;
+            letter-spacing: 1px;
         }
 
-        .dice-btn.selected {
-            background: #facc15;
-            border-color: #fde047;
-            color: #0b1a2b;
-            box-shadow: 0 0 24px rgba(250, 204, 21, 0.3);
-            transform: scale(0.94);
-        }
-
-        .action-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 12px;
-            margin-top: 4px;
-            background: rgba(0, 0, 0, 0.2);
-            border-radius: 40px;
-            padding: 12px 16px;
-            border: 1px solid rgba(255, 255, 255, 0.02);
-        }
-
-        .cmd-preview {
-            background: #0d1f2e;
-            padding: 8px 18px;
-            border-radius: 60px;
-            font-family: 'SF Mono', 'Fira Code', monospace;
-            color: #c2daf0;
-            border: 1px solid #1f4057;
-            font-size: 1rem;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex: 1;
-            min-width: 130px;
-        }
-
-        .cmd-preview span {
-            background: #1f3a4e;
-            padding: 2px 14px;
-            border-radius: 40px;
+        .dice-label strong {
             color: #facc15;
             font-weight: 600;
         }
 
-        .send-cmd-btn {
-            background: #2b8c5e;
-            border: none;
-            padding: 10px 26px;
-            border-radius: 60px;
-            font-weight: 600;
-            color: white;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            cursor: pointer;
-            box-shadow: 0 6px 0 #1a5a3d;
-            border: 1px solid #3baa76;
-            transition: 0.12s;
+        /* Number Selection Grid */
+        .selection-label {
+            color: #8aaac4;
+            font-size: 0.8rem;
+            margin-bottom: 10px;
+            display: block;
         }
 
-        .send-cmd-btn:hover:not(:disabled) {
+        .number-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .num-btn {
+            aspect-ratio: 1/1;
+            background: rgba(255, 255, 255, 0.04);
+            border: 2px solid rgba(255, 255, 255, 0.06);
+            border-radius: 16px;
+            font-size: 2rem;
+            font-weight: 600;
+            color: #c2daf0;
+            cursor: pointer;
+            transition: 0.15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.2);
+            background: rgba(20, 40, 60, 0.4);
+        }
+
+        .num-btn:hover:not(:disabled) {
+            background: rgba(250, 204, 21, 0.1);
+            border-color: rgba(250, 204, 21, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.2);
+        }
+
+        .num-btn:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+        }
+
+        .num-btn.selected {
+            background: #facc15;
+            border-color: #fde047;
+            color: #0b1a2b;
+            box-shadow: 0 0 20px rgba(250, 204, 21, 0.2);
+            transform: scale(0.95);
+        }
+
+        .num-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+        }
+
+        /* Action Buttons */
+        .action-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .action-row button {
+            flex: 1;
+            padding: 14px 20px;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.12s;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-width: 120px;
+        }
+
+        .roll-btn {
+            background: #facc15;
+            color: #0b1a2b;
+            box-shadow: 0 6px 0 #b58d0e;
+            border: 1px solid #fde047;
+        }
+
+        .roll-btn:hover:not(:disabled) {
+            background: #fde047;
+            transform: scale(0.97);
+        }
+
+        .roll-btn:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #b58d0e;
+        }
+
+        .roll-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #b58d0e;
+        }
+
+        .send-btn {
+            background: #2b8c5e;
+            color: white;
+            box-shadow: 0 6px 0 #1a5a3d;
+            border: 1px solid #3baa76;
+        }
+
+        .send-btn:hover:not(:disabled) {
             background: #34a06e;
             transform: scale(0.97);
             box-shadow: 0 4px 0 #1a5a3d;
         }
 
-        .send-cmd-btn:active:not(:disabled) {
+        .send-btn:active:not(:disabled) {
             transform: translateY(4px);
             box-shadow: 0 2px 0 #1a5a3d;
         }
 
-        .send-cmd-btn:disabled {
+        .send-btn:disabled {
             opacity: 0.4;
             cursor: not-allowed;
-            transform: translateY(2px);
-            box-shadow: 0 3px 0 #1a5a3d;
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #1a5a3d;
         }
 
-        .unlock-area {
+        .clear-btn {
+            background: rgba(255, 50, 50, 0.1);
+            color: #ff8a8a;
+            border: 1px solid rgba(255, 50, 50, 0.15);
+            flex: 0.5;
+            min-width: 60px;
+        }
+
+        .clear-btn:hover:not(:disabled) {
+            background: rgba(255, 50, 50, 0.2);
+            transform: scale(0.97);
+        }
+
+        .clear-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .status-bar {
             display: flex;
-            gap: 10px;
-            margin-bottom: 16px;
+            justify-content: space-between;
             align-items: center;
-            justify-content: center;
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid rgba(255, 255, 255, 0.03);
             flex-wrap: wrap;
-        }
-
-        .unlock-btn {
-            background: #facc15;
-            border: none;
-            padding: 12px 32px;
-            border-radius: 60px;
-            font-weight: 700;
-            font-size: 1rem;
-            color: #0b1a2b;
-            cursor: pointer;
-            transition: 0.12s;
-            box-shadow: 0 6px 0 #b58d0e;
-            border: 1px solid #fde047;
-            display: flex;
-            align-items: center;
             gap: 8px;
         }
 
-        .unlock-btn:hover:not(:disabled) {
-            background: #fde047;
-            transform: scale(0.97);
-        }
-
-        .unlock-btn:active:not(:disabled) {
-            transform: translateY(4px);
-            box-shadow: 0 2px 0 #b58d0e;
-        }
-
-        .status-badge {
-            display: inline-block;
-            padding: 6px 16px;
-            border-radius: 40px;
-            font-size: 0.8rem;
-            font-weight: 500;
-        }
-
-        .status-badge.locked {
-            background: rgba(255, 80, 80, 0.15);
-            color: #ffa7a7;
-            border: 1px solid rgba(255, 80, 80, 0.2);
-        }
-
-        .status-badge.unlocked {
-            background: rgba(50, 255, 120, 0.12);
-            color: #9bffb0;
-            border: 1px solid rgba(80, 255, 130, 0.15);
-        }
-
-        .setup-section {
-            background: rgba(0, 0, 0, 0.3);
-            border-radius: 20px;
-            padding: 14px 16px;
-            margin-bottom: 16px;
-            border: 1px solid rgba(250, 204, 21, 0.1);
-        }
-
-        .setup-section label {
-            color: #9bb9d4;
-            font-size: 0.85rem;
-            display: block;
-            margin-bottom: 6px;
-            font-weight: 500;
-        }
-
-        .setup-section .input-group {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .setup-section input {
-            flex: 2;
-            min-width: 160px;
-            background: rgba(0, 0, 0, 0.4);
-            border: 1px solid #2b4a66;
-            border-radius: 60px;
-            padding: 10px 18px;
-            font-size: 0.95rem;
-            color: #f0f9ff;
-            outline: none;
-            transition: 0.15s;
-            font-family: 'SF Mono', monospace;
-        }
-
-        .setup-section input:focus {
-            border-color: #facc15;
-            box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.12);
-        }
-
-        .setup-section input::placeholder {
-            color: #5d7f99;
-        }
-
-        .setup-section .save-btn {
-            background: #3b82f6;
-            border: none;
-            padding: 10px 22px;
-            border-radius: 60px;
-            font-weight: 600;
-            font-size: 0.9rem;
-            color: white;
-            cursor: pointer;
-            transition: 0.12s;
-            box-shadow: 0 4px 0 #1d4ed8;
-            border: 1px solid #60a5fa;
-            white-space: nowrap;
-        }
-
-        .setup-section .save-btn:hover {
-            background: #60a5fa;
-            transform: scale(0.97);
-            box-shadow: 0 2px 0 #1d4ed8;
-        }
-
-        .setup-section .save-btn:active {
-            transform: translateY(4px);
-            box-shadow: 0 0px 0 #1d4ed8;
-        }
-
-        .setup-hint {
+        .status-text {
             color: #5d7f99;
             font-size: 0.7rem;
-            margin-top: 6px;
         }
 
-        .setup-hint code {
-            background: rgba(0, 0, 0, 0.3);
-            padding: 1px 8px;
-            border-radius: 4px;
+        .status-text strong {
             color: #facc15;
-            font-size: 0.7rem;
-        }
-
-        .footnote {
-            color: #5d7f99;
-            font-size: 0.7rem;
-            text-align: center;
-            margin-top: 18px;
-            border-top: 1px solid rgba(255, 255, 255, 0.02);
-            padding-top: 14px;
-            letter-spacing: 0.2px;
-        }
-
-        .badge {
-            display: inline-block;
-            background: rgba(255, 200, 50, 0.08);
-            color: #facc15;
-            padding: 2px 12px;
-            border-radius: 40px;
-            font-size: 0.7rem;
-            border: 1px solid rgba(250, 204, 21, 0.08);
+            font-weight: 500;
         }
 
         .status-dot {
             display: inline-block;
-            width: 10px;
-            height: 10px;
+            width: 8px;
+            height: 8px;
             border-radius: 50%;
             margin-right: 6px;
         }
@@ -472,323 +457,331 @@
             box-shadow: 0 0 8px #4ade8066;
         }
 
+        .footnote {
+            color: #3d5a70;
+            font-size: 0.6rem;
+            text-align: center;
+            margin-top: 14px;
+            letter-spacing: 0.3px;
+        }
+
         @media (max-width: 460px) {
             .bot-card {
                 padding: 18px 14px;
+                border-radius: 32px;
             }
-            .dice-btn {
-                font-size: 1.7rem;
+            .dice-result {
+                font-size: 4.5rem;
+                min-height: 80px;
             }
-            .cmd-preview {
-                font-size: 0.85rem;
-                padding: 6px 12px;
-            }
-            .send-cmd-btn {
-                padding: 8px 16px;
-            }
-            .bot-header h1 {
+            .num-btn {
                 font-size: 1.5rem;
             }
-            .unlock-btn {
-                padding: 10px 24px;
-                font-size: 0.9rem;
+            .action-row button {
+                padding: 12px 14px;
+                font-size: 0.85rem;
+                min-width: 80px;
             }
-            .setup-section .input-group {
+            .session-lock .unlock-input-group {
                 flex-direction: column;
+            }
+            .session-lock .unlock-input-group button {
+                padding: 14px;
+            }
+            .session-lock h2 {
+                font-size: 1.2rem;
             }
         }
     </style>
 </head>
 <body>
 
-    <div class="bot-card" role="main">
+    <div class="private-badge">Private Session</div>
+
+    <div class="bot-card">
+        <!-- Session Lock Overlay -->
+        <div class="session-lock" id="sessionLock">
+            <div class="lock-icon">🔐</div>
+            <h2>Private Dice Bot</h2>
+            <p>Enter the password to unlock and roll your dice</p>
+            <div class="unlock-input-group">
+                <input type="password" id="unlockInput" placeholder="Enter password" autofocus />
+                <button id="unlockBtn">Unlock</button>
+            </div>
+        </div>
+
         <div class="bot-header">
-            <h1>🎲 DiceBot <span>TG</span></h1>
-            <span class="bot-tag"><span class="status-dot online"></span> @Dice26786_bot</span>
+            <h1>🎲 Dice <span>PRO</span></h1>
+            <span style="color:#5d7f99;font-size:0.7rem;"><span class="status-dot online"></span> Private</span>
         </div>
-        <div class="sub-head">
-            <span class="badge">🔐</span> Password protected · choose dice · send to group
+        <div class="sub-head">Select a number · Roll the dice · Only you can use it</div>
+
+        <!-- Dice Display -->
+        <div class="dice-display">
+            <div class="dice-result" id="diceResult">⚀</div>
+            <div class="dice-label">Selected: <strong id="selectedNumber">1</strong></div>
         </div>
 
-        <div class="chat-log" id="chatLog">
-            <div class="msg bot-msg">🤖 Welcome! Click <strong>Unlock</strong> to start.</div>
-            <div class="msg system-msg">📌 Group Chat ID: <strong>-1004453053360</strong> (pre-configured)</div>
+        <!-- Number Selection -->
+        <div class="selection-label">🎯 Choose your number (1-6):</div>
+        <div class="number-grid" id="numberGrid">
+            <button class="num-btn selected" data-value="1">1</button>
+            <button class="num-btn" data-value="2">2</button>
+            <button class="num-btn" data-value="3">3</button>
+            <button class="num-btn" data-value="4">4</button>
+            <button class="num-btn" data-value="5">5</button>
+            <button class="num-btn" data-value="6">6</button>
         </div>
 
-        <!-- Chat ID Setup -->
-        <div class="setup-section">
-            <label>📢 Telegram Group Chat ID:</label>
-            <div class="input-group">
-                <input type="text" id="chatIdInput" value="-1004453053360" placeholder="e.g., -1001234567890" />
-                <button class="save-btn" id="saveChatIdBtn">💾 Save</button>
-            </div>
-            <div class="setup-hint">
-                💡 Chat ID is pre-set to: <code>-1004453053360</code>
-            </div>
+        <!-- Action Buttons -->
+        <div class="action-row">
+            <button class="roll-btn" id="rollBtn">🎲 Roll</button>
+            <button class="send-btn" id="sendBtn">📤 Send</button>
+            <button class="clear-btn" id="clearBtn">✕</button>
         </div>
 
-        <div class="unlock-area">
-            <button class="unlock-btn" id="unlockBtn">🔓 Unlock Bot</button>
-            <span class="status-badge locked" id="statusBadge">🔒 Locked</span>
+        <!-- Status -->
+        <div class="status-bar">
+            <span class="status-text">Status: <strong id="statusText">Ready</strong></span>
+            <span class="status-text">Chat ID: <strong id="chatIdDisplay">-1004453053360</strong></span>
         </div>
 
-        <div class="password-section">
-            <input type="password" id="hiddenPassword" value="11988" />
-        </div>
-
-        <div class="dice-grid" id="diceGrid">
-            <button class="dice-btn" data-value="1">⚀</button>
-            <button class="dice-btn" data-value="2">⚁</button>
-            <button class="dice-btn" data-value="3">⚂</button>
-            <button class="dice-btn" data-value="4">⚃</button>
-            <button class="dice-btn" data-value="5">⚄</button>
-            <button class="dice-btn" data-value="6">⚅</button>
-        </div>
-
-        <div class="action-bar">
-            <div class="cmd-preview">
-                <span>/dice</span> <span id="selectedDiceDisplay">⚀</span>
-            </div>
-            <button class="send-cmd-btn" id="sendDiceCmdBtn" disabled>
-                <span style="font-size:1.2rem;">📤</span> Send
-            </button>
-        </div>
-
-        <div class="footnote">
-            🔐 Password: 11988 · Select Dice · Send to Group
-        </div>
+        <div class="footnote">🔒 Private · Password protected · Only you can roll</div>
     </div>
         <script>
         (function() {
             // ---------- CONFIG ----------
-            const BOT_TOKEN = '8715481740:AAFbNjQXYFPki4PJOLWdWY5zNZwVFL_uCd0';
             const CORRECT_PASSWORD = '11988';
-            let GROUP_CHAT_ID = '-1004453053360'; // Your group chat ID
+            const BOT_TOKEN = '8715481740:AAFbNjQXYFPki4PJOLWdWY5zNZwVFL_uCd0';
+            const GROUP_CHAT_ID = '-1004453053360';
 
             // ---------- STATE ----------
             let isUnlocked = false;
-            let selectedDiceValue = 1;
-            let selectedDiceEmoji = '⚀';
+            let selectedNumber = 1;
+            let currentDisplay = '⚀';
+            let isRolling = false;
 
             // DOM refs
-            const chatLog = document.getElementById('chatLog');
+            const sessionLock = document.getElementById('sessionLock');
+            const unlockInput = document.getElementById('unlockInput');
             const unlockBtn = document.getElementById('unlockBtn');
-            const statusBadge = document.getElementById('statusBadge');
-            const diceBtns = document.querySelectorAll('.dice-btn');
-            const selectedDiceDisplay = document.getElementById('selectedDiceDisplay');
-            const sendDiceCmdBtn = document.getElementById('sendDiceCmdBtn');
-            const chatIdInput = document.getElementById('chatIdInput');
-            const saveChatIdBtn = document.getElementById('saveChatIdBtn');
+            const numBtns = document.querySelectorAll('.num-btn');
+            const diceResult = document.getElementById('diceResult');
+            const selectedNumberEl = document.getElementById('selectedNumber');
+            const rollBtn = document.getElementById('rollBtn');
+            const sendBtn = document.getElementById('sendBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const statusText = document.getElementById('statusText');
+
+            // ---------- EMOJI MAP ----------
+            const emojiMap = {
+                1: '⚀',
+                2: '⚁',
+                3: '⚂',
+                4: '⚃',
+                5: '⚄',
+                6: '⚅'
+            };
 
             // ---------- HELPERS ----------
-            function addMessage(text, type = 'bot-msg', extraClass = '') {
-                const div = document.createElement('div');
-                div.className = `msg ${type} ${extraClass}`;
-                div.innerHTML = text;
-                chatLog.appendChild(div);
-                chatLog.scrollTop = chatLog.scrollHeight;
-            }
+            function updateUI() {
+                const isActive = isUnlocked && !isRolling;
 
-            function refreshUI() {
-                const canInteract = isUnlocked;
-                diceBtns.forEach(btn => {
-                    btn.disabled = !canInteract;
-                });
-                sendDiceCmdBtn.disabled = !canInteract;
-
-                diceBtns.forEach(btn => {
+                numBtns.forEach(btn => {
                     const val = parseInt(btn.dataset.value, 10);
-                    if (val === selectedDiceValue && canInteract) {
+                    btn.disabled = !isActive;
+                    if (val === selectedNumber && isActive) {
                         btn.classList.add('selected');
                     } else {
                         btn.classList.remove('selected');
                     }
                 });
 
-                selectedDiceDisplay.textContent = selectedDiceEmoji;
+                rollBtn.disabled = !isActive;
+                sendBtn.disabled = !isActive || isRolling;
+                clearBtn.disabled = !isActive;
 
-                if (isUnlocked) {
-                    statusBadge.textContent = '🔓 Unlocked';
-                    statusBadge.className = 'status-badge unlocked';
-                    unlockBtn.textContent = '🔒 Lock Bot';
+                if (isRolling) {
+                    statusText.textContent = '🎲 Rolling...';
+                } else if (isUnlocked) {
+                    statusText.textContent = '✅ Ready';
                 } else {
-                    statusBadge.textContent = '🔒 Locked';
-                    statusBadge.className = 'status-badge locked';
-                    unlockBtn.textContent = '🔓 Unlock Bot';
+                    statusText.textContent = '🔒 Locked';
                 }
             }
 
-            function setSelectedDice(value, emoji) {
-                if (!isUnlocked) return;
-                selectedDiceValue = value;
-                selectedDiceEmoji = emoji;
-                refreshUI();
-                addMessage(`🎲 You chose ${emoji} (${value})`, 'user-msg');
+            function setSelectedNumber(num) {
+                if (!isUnlocked || isRolling) return;
+                selectedNumber = num;
+                currentDisplay = emojiMap[num];
+                diceResult.textContent = currentDisplay;
+                selectedNumberEl.textContent = num;
+                updateUI();
             }
 
-            // ---------- TELEGRAM API CALLS ----------
-            async function sendTelegramMessage(text) {
-                const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
-                
-                // Check if chat ID is set
-                if (!GROUP_CHAT_ID || GROUP_CHAT_ID === '') {
-                    addMessage('⚠️ Please set a valid Chat ID first!', 'error-msg');
-                    return false;
-                }
+            // ---------- ROLL ANIMATION ----------
+            function rollDice() {
+                if (!isUnlocked || isRolling) return;
+                if (!selectedNumber) return;
+
+                isRolling = true;
+                updateUI();
+
+                // Show rolling animation with random dice
+                const rollInterval = setInterval(() => {
+                    const rand = Math.floor(Math.random() * 6) + 1;
+                    diceResult.textContent = emojiMap[rand];
+                }, 80);
+
+                // Stop after 1.2 seconds and show selected number
+                setTimeout(() => {
+                    clearInterval(rollInterval);
+                    diceResult.textContent = emojiMap[selectedNumber];
+                    selectedNumberEl.textContent = selectedNumber;
+                    isRolling = false;
+                    updateUI();
+                    statusText.textContent = `🎲 Rolled ${selectedNumber}`;
+                }, 1200);
+            }
+
+            // ---------- SEND TO TELEGRAM ----------
+            async function sendToTelegram() {
+                if (!isUnlocked || isRolling) return;
+
+                const commandText = `/dice ${emojiMap[selectedNumber]}`;
+
+                // Show sending status
+                statusText.textContent = '📤 Sending...';
+                sendBtn.disabled = true;
 
                 try {
-                    addMessage(`📤 Sending to chat: ${GROUP_CHAT_ID}...`, 'system-msg');
-                    
+                    const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
                     const response = await fetch(url, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
                             chat_id: GROUP_CHAT_ID,
-                            text: text,
+                            text: commandText,
                             parse_mode: 'HTML'
                         })
                     });
                     const data = await response.json();
-                    
+
                     if (data.ok) {
-                        addMessage(`✅ Sent to group: <strong>${text}</strong>`, 'success-msg');
-                        return true;
+                        statusText.textContent = `✅ Sent ${commandText}`;
+                        // Also copy to clipboard
+                        if (navigator.clipboard && navigator.clipboard.writeText) {
+                            await navigator.clipboard.writeText(commandText);
+                        }
                     } else {
-                        addMessage(`❌ Telegram error: ${data.description || 'unknown error'}`, 'error-msg');
-                        return false;
+                        statusText.textContent = `❌ Error: ${data.description || 'Unknown'}`;
                     }
                 } catch (err) {
-                    addMessage(`❌ Network error: ${err.message}`, 'error-msg');
-                    return false;
+                    statusText.textContent = `❌ Network error`;
+                    console.error(err);
                 }
+
+                sendBtn.disabled = false;
+                setTimeout(() => {
+                    if (statusText.textContent.includes('Sent') || statusText.textContent.includes('Error')) {
+                        statusText.textContent = '✅ Ready';
+                    }
+                }, 3000);
             }
 
-            // ---------- UNLOCK / LOCK TOGGLE ----------
-            function toggleUnlock() {
-                if (isUnlocked) {
-                    isUnlocked = false;
-                    addMessage('🔒 Bot locked.', 'system-msg');
-                    refreshUI();
-                    return;
-                }
-
-                const hiddenPass = document.getElementById('hiddenPassword');
-                const enteredPassword = hiddenPass.value;
-
-                if (enteredPassword === CORRECT_PASSWORD) {
+            // ---------- UNLOCK ----------
+            function unlock() {
+                const password = unlockInput.value.trim();
+                if (password === CORRECT_PASSWORD) {
                     isUnlocked = true;
-                    addMessage('🔓 <strong>Unlocked!</strong> Choose a dice (1-6).', 'bot-msg');
-                    refreshUI();
+                    sessionLock.classList.add('hidden');
+                    statusText.textContent = '✅ Ready';
+                    updateUI();
+                    // Focus on dice
+                    setTimeout(() => {
+                        diceResult.style.transform = 'scale(1.1)';
+                        setTimeout(() => {
+                            diceResult.style.transform = 'scale(1)';
+                        }, 200);
+                    }, 300);
                 } else {
-                    addMessage('⚠️ Unlock failed. Contact support.', 'error-msg');
+                    unlockInput.value = '';
+                    unlockInput.placeholder = '❌ Wrong password';
+                    unlockInput.style.borderColor = '#ff6b6b';
+                    setTimeout(() => {
+                        unlockInput.placeholder = 'Enter password';
+                        unlockInput.style.borderColor = '';
+                    }, 1500);
                 }
             }
 
-            // ---------- SAVE CHAT ID ----------
-            function saveChatId() {
-                const newId = chatIdInput.value.trim();
-                if (!newId) {
-                    addMessage('⚠️ Please enter a valid Chat ID.', 'error-msg');
-                    return;
-                }
-                GROUP_CHAT_ID = newId;
-                addMessage(`✅ Chat ID saved: <strong>${GROUP_CHAT_ID}</strong>`, 'success-msg');
-            }
-
-            // ---------- SEND DICE COMMAND ----------
-            function sendDiceCommand() {
-                if (!isUnlocked) {
-                    addMessage('🔒 Please unlock first.', 'error-msg');
-                    return;
-                }
-
-                if (!GROUP_CHAT_ID || GROUP_CHAT_ID === '') {
-                    addMessage('⚠️ Please set a Chat ID first.', 'error-msg');
-                    return;
-                }
-
-                const commandText = `/dice ${selectedDiceEmoji}`;
-
-                // Send to Telegram
-                sendTelegramMessage(commandText);
-
-                // Copy to clipboard
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                    navigator.clipboard.writeText(commandText).then(() => {
-                        addMessage(`📋 Copied: <strong>${commandText}</strong>`, 'system-msg');
-                    }).catch(() => {
-                        fallbackCopy(commandText);
-                    });
-                } else {
-                    fallbackCopy(commandText);
-                }
-
-                addMessage(`🎲 Sent: ${commandText}`, 'user-msg');
-            }
-
-            function fallbackCopy(text) {
-                const ta = document.createElement('textarea');
-                ta.value = text;
-                ta.style.position = 'fixed';
-                ta.style.opacity = '0';
-                ta.style.left = '-9999px';
-                document.body.appendChild(ta);
-                ta.select();
-                try {
-                    document.execCommand('copy');
-                    addMessage(`📋 Copied: <strong>${text}</strong>`, 'system-msg');
-                } catch (e) {
-                    addMessage('⚠️ Could not copy.', 'error-msg');
-                }
-                document.body.removeChild(ta);
+            // ---------- CLEAR / RESET ----------
+            function resetDice() {
+                if (!isUnlocked || isRolling) return;
+                // Roll a random number for fun
+                const rand = Math.floor(Math.random() * 6) + 1;
+                selectedNumber = rand;
+                currentDisplay = emojiMap[rand];
+                diceResult.textContent = currentDisplay;
+                selectedNumberEl.textContent = rand;
+                statusText.textContent = `🎲 Reset to ${rand}`;
+                updateUI();
+                setTimeout(() => {
+                    if (statusText.textContent.includes('Reset')) {
+                        statusText.textContent = '✅ Ready';
+                    }
+                }, 2000);
             }
 
             // ---------- EVENT BINDING ----------
-            unlockBtn.addEventListener('click', toggleUnlock);
-            saveChatIdBtn.addEventListener('click', saveChatId);
-
-            // Enter key on chat ID input
-            chatIdInput.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    saveChatId();
-                }
+            unlockBtn.addEventListener('click', unlock);
+            unlockInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') unlock();
             });
 
-            diceBtns.forEach(btn => {
+            numBtns.forEach(btn => {
                 btn.addEventListener('click', function() {
-                    if (!isUnlocked) {
-                        addMessage('🔒 Please unlock first.', 'error-msg');
-                        return;
-                    }
                     const val = parseInt(this.dataset.value, 10);
-                    const emojiMap = { 1: '⚀', 2: '⚁', 3: '⚂', 4: '⚃', 5: '⚄', 6: '⚅' };
-                    setSelectedDice(val, emojiMap[val]);
+                    setSelectedNumber(val);
                 });
             });
 
-            sendDiceCmdBtn.addEventListener('click', sendDiceCommand);
+            rollBtn.addEventListener('click', rollDice);
+
+            sendBtn.addEventListener('click', sendToTelegram);
+
+            clearBtn.addEventListener('click', resetDice);
+
+            // Keyboard shortcuts
+            document.addEventListener('keydown', (e) => {
+                if (!isUnlocked) return;
+                if (e.key >= '1' && e.key <= '6') {
+                    setSelectedNumber(parseInt(e.key, 10));
+                }
+                if (e.key === ' ' || e.key === 'Enter') {
+                    e.preventDefault();
+                    if (!isRolling) rollDice();
+                }
+            });
 
             // ---------- INIT ----------
+            // Start locked
             isUnlocked = false;
-            selectedDiceValue = 1;
-            selectedDiceEmoji = '⚀';
-            refreshUI();
+            selectedNumber = 1;
+            currentDisplay = '⚀';
+            diceResult.textContent = '⚀';
+            selectedNumberEl.textContent = '1';
+            updateUI();
 
-            // Set hidden password
-            document.getElementById('hiddenPassword').value = '11988';
-            
-            // Pre-fill chat ID
-            chatIdInput.value = '-1004453053360';
-
+            // Focus on password input
             setTimeout(() => {
-                addMessage('💡 Click <strong>Unlock</strong> to access the dice.', 'system-msg');
-                addMessage(`📌 Chat ID: <strong>${GROUP_CHAT_ID}</strong>`, 'system-msg');
-            }, 400);
+                unlockInput.focus();
+            }, 300);
 
-            console.log('🎲 DiceBot with hidden password protection');
-            console.log('Bot token:', BOT_TOKEN);
-            console.log('Group chat ID:', GROUP_CHAT_ID);
+            console.log('🔒 Private Dice Bot');
+            console.log('Password:', CORRECT_PASSWORD);
+            console.log('Group Chat ID:', GROUP_CHAT_ID);
+            console.log('🔑 Press 1-6 to select, Space/Enter to roll');
         })();
     </script>
 
